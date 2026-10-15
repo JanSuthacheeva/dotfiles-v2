@@ -47,6 +47,19 @@ function M.setup()
   hi('MiniPickMatchCurrent',      { fg = '#e5dec9',          bg = '#413b38' })
   hi('MiniPickPromptCaret', { fg = '#cb9168',             bg = '#413b38' })
   hi('MiniPickMatchRanges',       { fg = '#cb9168',             bold = true })
+  -- Transparent background so the terminal shows through. Applied here (rather
+  -- than a one-shot VimEnter autocmd) so it re-applies on every matugen reload,
+  -- which re-runs base16 and would otherwise restore solid backgrounds. The
+  -- gutter groups are included so line numbers and signs stay transparent too;
+  -- :highlight merges, keeping each group's existing foreground.
+  local transparent = {
+    'Normal', 'NormalNC', 'NonText', 'EndOfBuffer',
+    'LineNr', 'LineNrAbove', 'LineNrBelow', 'CursorLineNr',
+    'SignColumn', 'FoldColumn',
+  }
+  for _, group in ipairs(transparent) do
+    vim.cmd(('highlight %s guibg=none ctermbg=none'):format(group))
+  end
 end
 
 -- Register a signal handler for SIGUSR1 (matugen updates).

@@ -90,3 +90,7 @@ vim.cmd([[
   let test#php#pest#options = '-v'
   let test#strategy = 'terminal'
 ]])
+
+vim.api.nvim_create_user_command('PackUpdate', function()
+  vim.pack.update()
+end, {})
