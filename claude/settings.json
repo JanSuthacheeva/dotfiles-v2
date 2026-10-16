@@ -1,0 +1,155 @@
+{
+  "env": {
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+    "CLAUDE_CODE_NEW_INIT": "true",
+    "CLICKUP_AXI_CUSTOM_IDS": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "LAVISH_AXI_TELEMETRY": "0"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(make test)",
+      "Read(/Users/jansuthacheeva/projects/**)",
+      "Glob",
+      "Grep",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git branch*)",
+      "Bash(git show*)",
+      "Bash(ls*)",
+      "Bash(pwd)",
+      "Bash(which *)",
+      "Bash(go list*)",
+      "Bash(go doc*)",
+      "Bash(go version*)",
+      "Bash(go env*)",
+      "Bash(go mod graph*)",
+      "Bash(php --version*)",
+      "Bash(php -m*)",
+      "Bash(php -i*)",
+      "Bash(composer show*)",
+      "Bash(composer info*)"
+    ]
+  },
+  "model": "opus[1m]",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"The user approved a plan via ExitPlanMode. Unless the plan is trivial (single file, no real design decisions), publish the approved plan as a claude.ai Artifact (Artifact tool) and give the user the link to review it visually. Apply any comments or feedback on it before implementing.\"}}'"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/summarize-session.sh"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "clickup-axi context",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "clickup-axi context",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash $HOME/.claude/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "buzzwoo-standard@buzzwoo-claude-plugins": true,
+    "buzzwoo-web-laravel@buzzwoo-claude-plugins": true,
+    "buzzwoo-web@buzzwoo-claude-plugins": true,
+    "code-review@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": true,
+    "php-lsp@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "sentry@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "merge-status@claude-code-mods": true,
+    "skill-usage@claude-code-mods": true,
+    "plan-progress@claude-code-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "caveman": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/jansuthacheeva/projects/caveman"
+      }
+    },
+    "claude-code-mods": {
+      "source": {
+        "source": "directory",
+        "path": "/Users/jansuthacheeva/projects/claude-code-mods"
+      }
+    }
+  },
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "Ugh thinking",
+      "Smash rock",
+      "Rub two stick",
+      "Hunt mammoth",
+      "Chase bug",
+      "Poke fire",
+      "Sharpen spear",
+      "Grunt at bytes",
+      "Drag log",
+      "Paint cave wall",
+      "Chew bone",
+      "Sniff trail",
+      "Bang keyboard",
+      "Invent wheel",
+      "Follow tracks",
+      "Stalk prey",
+      "Carve tablet",
+      "Summon fire spirit",
+      "Count on fingers",
+      "Club bug dead"
+    ]
+  },
+  "effortLevel": "xhigh",
+  "tui": "fullscreen",
+  "skipWorkflowUsageWarning": true,
+  "theme": "custom:noctalia",
+  "agentPushNotifEnabled": true
+}
