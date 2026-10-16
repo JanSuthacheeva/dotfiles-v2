@@ -22,7 +22,7 @@ These files are the source. The claude.ai design system (https://claude.ai/artif
 - **Links** are `link`, underlined 1px with a 0.18em offset.
 - **State colours** come from Nord: `constructive` (done, added), `warning` (open risk), `critical` (blocked, removed). Use them as fills, stripes or icons with ink text; only the dark theme lets them carry text on their own.
 - **Code.** Inline code: `code-bg` fill, `code-ink` text, `radius-code`. Blocks: `code-block` fill in both themes, light text, `radius`.
-- **Both themes.** Every colour has a light and a dark value; the dark theme is Nord's polar night. Follow the viewer's theme.
+- **Light by default.** Every colour has a light and a dark value; the dark theme is Nord's polar night. Pages open in light even when the device is set to dark, and switch to dark only when the viewer picks it explicitly.
 
 ## Iconography
 
@@ -30,4 +30,4 @@ None of its own. Where an icon is needed, use simple 24px stroke icons (2px stro
 
 ## Using it on a page
 
-Copy the tokens into `:root` custom properties (light values), redefine them for dark under `prefers-color-scheme: dark` and `[data-theme="dark"]`, set `body { background: var(--surface); color: var(--ink) }`, and build every component from those tokens.
+Copy the tokens into `:root` custom properties (light values, `color-scheme: light`) and redefine them for dark only under `:root[data-theme="dark"]` (with `color-scheme: dark`). Leave out any `prefers-color-scheme: dark` block, so a dark device still gets the light page. Set `body { background: var(--surface); color: var(--ink) }`, and build every component from those tokens.
