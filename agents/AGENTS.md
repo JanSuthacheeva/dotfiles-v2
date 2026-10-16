@@ -26,10 +26,12 @@ These are common instructions for Jan's agents across all scenarios.
 
 ### Plans
 - When presenting a non-trivial implementation plan (multiple files or real design decisions),
-  publish it as a claude.ai Artifact (Artifact tool) for visual review instead of plain prose.
-  Jan often reviews from a phone via remote control, so prefer Artifacts over lavish (local browser only).
-- Style every Artifact page with Jan's design system (the jasu.dev look): read its `project/README.md`
-  and `project/tokens.json` from https://claude.ai/artifact/227krLBkUmJQEGegpdTV6N before writing the page.
+  render it as an HTML review page instead of plain prose:
+  - If you have the Artifact tool (Claude Code), publish it as a claude.ai Artifact.
+    Jan often reviews from a phone via remote control, and Artifacts open there.
+  - Otherwise open it with the lavish skill (local browser).
+- Style every review page with Jan's design system (the jasu.dev look): read
+  `~/projects/dotfiles-v2/agents/design-system/README.md` and `tokens.json` beside it first.
 
 ## Jan's Opinion
 
