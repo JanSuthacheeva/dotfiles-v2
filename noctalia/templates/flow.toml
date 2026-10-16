@@ -1,5 +1,6 @@
 # flow ui theme, written by Noctalia on every theme change.
-# State colors stay ANSI: the terminal-sequences template sets the terminal's palette.
+# State colors stay ANSI, the terminal's own palette, except working: the warm palette has no
+# blue (ANSI blue is the accent), so working takes the flow theme's blue to stay apart.
 extends = "terminal"
 
 [ui]
@@ -12,3 +13,6 @@ strong     = "{{colors.on_surface.default.hex}}"
 muted      = "{{colors.outline.default.hex | lighten 0.2}}"
 faint      = "{{colors.outline.default.hex}}"
 accent     = "{{colors.primary.default.hex}}"
+
+[state]
+working = "#7aa7ff"
