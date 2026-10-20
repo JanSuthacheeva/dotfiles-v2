@@ -21,7 +21,4 @@ if [[ $? -eq 0 ]]; then
     exit 0
 fi
 
-# One store per project: each session keeps its own saaio state, server and master.
-saaio_home="$HOME/.local/state/saaio/projects/$dirname"
-
-tmux new-session -c "$selected" -e SAAIO_HOME="$saaio_home" -d -s "$dirname" && tmux switch-client -t "$dirname" || tmux new -c "$selected" -e SAAIO_HOME="$saaio_home" -A -s "$dirname"
+tmux new-session -c "$selected" -d -s "$dirname" && tmux switch-client -t "$dirname" || tmux new -c "$selected" -A -s "$dirname"
