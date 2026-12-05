@@ -1,10 +1,10 @@
 [theme]
-mode              = "dark"        # dark | light | auto
+mode              = "light"       # dark | light | auto
 shell_mode        = "follow"      # follow | dark | light | auto
 source            = "custom"     # builtin | wallpaper | community | custom
 builtin           = "Noctalia"    # bundled palette name
 # community_palette = "Oxocarbon"   # community palette name when source = "community"
-custom_palette    = "retro-82"   # file name (without .json) when source = "custom"
+custom_palette    = "tokyonight" # retro-82 is the backup; file name (without .json) when source = "custom"
 wallpaper_scheme  = "m3-content"  # generator used when source = "wallpaper"
 pure_black_dark   = false         # replace dark-mode backgrounds with pure black
 

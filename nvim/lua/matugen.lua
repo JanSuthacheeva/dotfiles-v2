@@ -2,22 +2,22 @@
 
 function M.setup()
   require('base16-colorscheme').setup({
-    base00 = '#242120',
-    base01 = '#36312f',
-    base02 = '#413b38',
-    base03 = '#746965',
-    base04 = '#e5dec9',
-    base05 = '#e5dec9',
-    base06 = '#e5dec9',
-    base07 = '#e5dec9',
-    base08 = '#c6685d',
-    base09 = '#8da388',
-    base0A = '#a69680',
-    base0B = '#cb9168',
-    base0C = '#a5e996',
-    base0D = '#e9b896',
-    base0E = '#e9c696',
-    base0F = '#f4ddbe',
+    base00 = '#e1e2e7',
+    base01 = '#d0d5e3',
+    base02 = '#c4c8da',
+    base03 = '#848cb5',
+    base04 = '#6172b0',
+    base05 = '#3760bf',
+    base06 = '#3760bf',
+    base07 = '#3760bf',
+    base08 = '#f52a65',
+    base09 = '#b15c00',
+    base0A = '#8c6c3e',
+    base0B = '#587539',
+    base0C = '#007197',
+    base0D = '#2e7de9',
+    base0E = '#9854f1',
+    base0F = '#c64343',
   })
 
   local hi = function(group, opts)
@@ -25,28 +25,28 @@ function M.setup()
   end
 
   -- telescope.nvim
-  hi('TelescopeNormal',         { fg = '#e5dec9',          bg = '#242120' })
-  hi('TelescopeBorder',         { fg = '#746965',             bg = '#242120' })
-  hi('TelescopePromptNormal',   { fg = '#e5dec9',          bg = '#242120' })
-  hi('TelescopePromptBorder',   { fg = '#746965',             bg = '#242120' })
-  hi('TelescopePromptPrefix',   { fg = '#cb9168',             bg = '#242120' })
-  hi('TelescopePromptCounter',  { fg = '#e5dec9',  bg = '#242120' })
-  hi('TelescopePromptTitle',    { fg = '#242120',             bg = '#cb9168' })
-  hi('TelescopePreviewTitle',   { fg = '#242120',             bg = '#a69680' })
-  hi('TelescopeResultsTitle',   { fg = '#242120',             bg = '#8da388' })
-  hi('TelescopeSelection',      { fg = '#e5dec9',          bg = '#413b38' })
-  hi('TelescopeSelectionCaret', { fg = '#cb9168',             bg = '#413b38' })
-  hi('TelescopeMatching',       { fg = '#cb9168',             bold = true })
+  hi('TelescopeNormal',         { fg = '#3760bf',          bg = '#e1e2e7' })
+  hi('TelescopeBorder',         { fg = '#848cb5',             bg = '#e1e2e7' })
+  hi('TelescopePromptNormal',   { fg = '#3760bf',          bg = '#e1e2e7' })
+  hi('TelescopePromptBorder',   { fg = '#848cb5',             bg = '#e1e2e7' })
+  hi('TelescopePromptPrefix',   { fg = '#2e7de9',             bg = '#e1e2e7' })
+  hi('TelescopePromptCounter',  { fg = '#3760bf',  bg = '#e1e2e7' })
+  hi('TelescopePromptTitle',    { fg = '#e1e2e7',             bg = '#2e7de9' })
+  hi('TelescopePreviewTitle',   { fg = '#e1e2e7',             bg = '#9854f1' })
+  hi('TelescopeResultsTitle',   { fg = '#e1e2e7',             bg = '#118c74' })
+  hi('TelescopeSelection',      { fg = '#3760bf',          bg = '#c4c8da' })
+  hi('TelescopeSelectionCaret', { fg = '#2e7de9',             bg = '#c4c8da' })
+  hi('TelescopeMatching',       { fg = '#2e7de9',             bold = true })
 
   -- mini.pick
-  hi('MiniPickNormal',         { fg = '#e5dec9',          bg = '#242120' })
-  hi('MiniPickBorder',         { fg = '#746965',             bg = '#242120' })
-  hi('MiniPickPrompt',   { fg = '#e5dec9',          bg = '#242120' })
-  hi('MiniPickPromptPrefix',   { fg = '#cb9168',             bg = '#242120' })
-  hi('MiniPickBorderText',    { fg = '#242120',             bg = '#cb9168' })
-  hi('MiniPickMatchCurrent',      { fg = '#e5dec9',          bg = '#413b38' })
-  hi('MiniPickPromptCaret', { fg = '#cb9168',             bg = '#413b38' })
-  hi('MiniPickMatchRanges',       { fg = '#cb9168',             bold = true })
+  hi('MiniPickNormal',         { fg = '#3760bf',          bg = '#e1e2e7' })
+  hi('MiniPickBorder',         { fg = '#848cb5',             bg = '#e1e2e7' })
+  hi('MiniPickPrompt',   { fg = '#3760bf',          bg = '#e1e2e7' })
+  hi('MiniPickPromptPrefix',   { fg = '#2e7de9',             bg = '#e1e2e7' })
+  hi('MiniPickBorderText',    { fg = '#e1e2e7',             bg = '#2e7de9' })
+  hi('MiniPickMatchCurrent',      { fg = '#3760bf',          bg = '#c4c8da' })
+  hi('MiniPickPromptCaret', { fg = '#2e7de9',             bg = '#c4c8da' })
+  hi('MiniPickMatchRanges',       { fg = '#2e7de9',             bold = true })
   -- Transparent background so the terminal shows through. Applied here (rather
   -- than a one-shot VimEnter autocmd) so it re-applies on every matugen reload,
   -- which re-runs base16 and would otherwise restore solid backgrounds. The
