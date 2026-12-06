@@ -22,6 +22,11 @@ post_hook = 'tee /dev/pts/[0-9]* < ~/.cache/terminal-sequences'
 input_path = '~/.config/noctalia/templates/flow.toml'
 output_path = '~/.config/saaio/themes/noctalia.toml'
 
+[theme.templates.user.chrome]
+input_path = '~/.config/noctalia/templates/chrome-theme.json'
+output_path = '~/.cache/noctalia/chrome-theme.json'
+post_hook = '~/.config/noctalia/chrome-theme.sh'
+
 [wallpaper]
 directory = "~/.config/wallpapers"
 enabled   = true

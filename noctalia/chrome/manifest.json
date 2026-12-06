@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Noctalia",
+  "version": "1.0",
+  "description": "Chrome theme in Noctalia's colors, written on every theme change.",
+  "theme": {
+    "colors": {
+      "frame": [208, 213, 227],
+      "frame_inactive": [216, 218, 227],
+      "background_tab": [208, 213, 227],
+      "background_tab_inactive": [216, 218, 227],
+      "tab_text": [55, 96, 191],
+      "tab_background_text": [97, 114, 176],
+      "tab_background_text_inactive": [132, 140, 181],
+      "toolbar": [225, 226, 231],
+      "toolbar_text": [55, 96, 191],
+      "toolbar_button_icon": [97, 114, 176],
+      "bookmark_text": [55, 96, 191],
+      "omnibox_background": [196, 200, 218],
+      "omnibox_text": [55, 96, 191],
+      "ntp_background": [225, 226, 231],
+      "ntp_text": [55, 96, 191],
+      "ntp_link": [46, 125, 233]
+    }
+  }
+}
