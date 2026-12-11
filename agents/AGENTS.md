@@ -32,6 +32,7 @@ These are common instructions for Jan's agents across all scenarios.
   - Otherwise open it with the lavish skill (local browser).
 - Style every review page with Jan's design system (the jasu.dev look): read
   `~/projects/dotfiles-v2/agents/design-system/README.md` and `tokens.json` beside it first.
+  Exception: pages rendered with archify (as design-code does) keep archify's clean style.
 
 ## Jan's Opinion
 
