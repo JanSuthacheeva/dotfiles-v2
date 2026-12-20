@@ -17,42 +17,42 @@ Implementation page: https://claude.ai/artifact/UGPdr1vhrUvZknzWAJCzuV
 ```json
 {
   "name": "noctalia",
-  "base": "{{ mode }}",
+  "base": "{{mode}}",
   "colors": {
-    "bg": "{{ colors.surface.default.hex }}",
-    "fg": "{{ colors.on_surface.default.hex }}",
-    "accent": "{{ colors.primary.default.hex }}",
-    "userFg": "{{ colors.primary.default.hex }}",
-    "agentFg": "{{ colors.on_surface.default.hex }}",
-    "toolFg": "{{ colors.secondary.default.hex }}",
-    "taskFg": "{{ colors.tertiary.default.hex }}",
-    "linkFg": "{{ colors.terminal_normal_cyan.default.hex }}",
-    "mutedFg": "{{ colors.on_surface_variant.default.hex }}",
-    "dimFg": "{{ colors.outline.default.hex }}",
-    "border": "{{ colors.outline.default.hex }}",
-    "lineNumFg": "{{ colors.outline.default.hex }}",
-    "hoverBg": "{{ colors.hover.default.hex }}",
-    "searchBg": "{{ colors.terminal_selection_bg.default.hex }}",
-    "errorFg": "{{ colors.error.default.hex }}",
-    "warningFg": "{{ colors.terminal_normal_yellow.default.hex }}",
-    "success": "{{ colors.terminal_normal_green.default.hex }}",
-    "addFg": "{{ colors.terminal_normal_green.default.hex }}",
-    "removeFg": "{{ colors.error.default.hex }}"
+    "bg": "{{colors.surface.default.hex}}",
+    "fg": "{{colors.on_surface.default.hex}}",
+    "accent": "{{colors.primary.default.hex}}",
+    "userFg": "{{colors.primary.default.hex}}",
+    "agentFg": "{{colors.on_surface.default.hex}}",
+    "toolFg": "{{colors.secondary.default.hex}}",
+    "taskFg": "{{colors.tertiary.default.hex}}",
+    "linkFg": "{{colors.terminal_normal_cyan.default.hex}}",
+    "mutedFg": "{{colors.on_surface_variant.default.hex}}",
+    "dimFg": "{{colors.outline.default.hex}}",
+    "border": "{{colors.outline.default.hex}}",
+    "lineNumFg": "{{colors.outline.default.hex}}",
+    "hoverBg": "{{colors.hover.default.hex}}",
+    "searchBg": "{{colors.terminal_selection_bg.default.hex}}",
+    "errorFg": "{{colors.error.default.hex}}",
+    "warningFg": "{{colors.terminal_normal_yellow.default.hex}}",
+    "success": "{{colors.terminal_normal_green.default.hex}}",
+    "addFg": "{{colors.terminal_normal_green.default.hex}}",
+    "removeFg": "{{colors.error.default.hex}}"
   },
   "code": {
-    "keyword": "{{ colors.secondary.default.hex }}",
-    "string": "{{ colors.terminal_normal_green.default.hex }}",
-    "comment": "{{ colors.outline.default.hex }}",
-    "number": "{{ colors.terminal_normal_yellow.default.hex }}",
-    "constant": "{{ colors.terminal_normal_yellow.default.hex }}",
-    "function": "{{ colors.primary.default.hex }}",
-    "type": "{{ colors.terminal_normal_cyan.default.hex }}",
-    "builtin": "{{ colors.terminal_normal_cyan.default.hex }}",
-    "operator": "{{ colors.on_surface_variant.default.hex }}",
-    "variable": "{{ colors.on_surface.default.hex }}",
-    "property": "{{ colors.tertiary.default.hex }}",
-    "attribute": "{{ colors.terminal_normal_yellow.default.hex }}",
-    "tag": "{{ colors.error.default.hex }}"
+    "keyword": "{{colors.secondary.default.hex}}",
+    "string": "{{colors.terminal_normal_green.default.hex}}",
+    "comment": "{{colors.outline.default.hex}}",
+    "number": "{{colors.terminal_normal_yellow.default.hex}}",
+    "constant": "{{colors.terminal_normal_yellow.default.hex}}",
+    "function": "{{colors.primary.default.hex}}",
+    "type": "{{colors.terminal_normal_cyan.default.hex}}",
+    "builtin": "{{colors.terminal_normal_cyan.default.hex}}",
+    "operator": "{{colors.on_surface_variant.default.hex}}",
+    "variable": "{{colors.on_surface.default.hex}}",
+    "property": "{{colors.tertiary.default.hex}}",
+    "attribute": "{{colors.terminal_normal_yellow.default.hex}}",
+    "tag": "{{colors.error.default.hex}}"
   }
 }
 ```
@@ -182,7 +182,7 @@ Status line refresh (agy or Claude):
 - [x] Add `agents/statusline_test.sh` (`run_statusline`, `assert_contains`, `assert_not_contains`) with the Claude fixture passing against the moved script
 - [x] Add `normalize_payload` and `weekday_of` to `agents/statusline.sh`, with agy fixtures in the test: 5h and 7d labels and percentages, no-quota payload, fake email never printed
 - [x] Add `title_segment` to `agents/statusline.sh` with tests for a long title (cut to 32) and a missing title
-- [ ] Add `noctalia/templates/agy.json` and the `[theme.templates.user.agy]` entry in `noctalia/theme.toml`
+- [x] Add `noctalia/templates/agy.json` and the `[theme.templates.user.agy]` entry in `noctalia/theme.toml`
 - [ ] Add `agy/themes/noctalia.json` as the tokyonight light render, link `~/.gemini/antigravity-cli/themes` to `agy/themes`, and check `cli.log` has no scheme warning
 - [ ] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
 - [ ] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too

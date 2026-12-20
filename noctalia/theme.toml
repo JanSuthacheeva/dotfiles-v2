@@ -27,6 +27,10 @@ input_path = '~/.config/noctalia/templates/chrome-theme.json'
 output_path = '~/.cache/noctalia/chrome-theme.json'
 post_hook = '~/.config/noctalia/chrome-theme.sh'
 
+[theme.templates.user.agy]
+input_path = '~/.config/noctalia/templates/agy.json'
+output_path = '~/.gemini/antigravity-cli/themes/noctalia.json'
+
 [wallpaper]
 directory = "~/.config/wallpapers"
 enabled   = true
