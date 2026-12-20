@@ -90,7 +90,7 @@ title_segment() {
     | gsub("[[:cntrl:]]"; "")
     | gsub(" +"; " ")
     | sub("^ "; "") | sub(" $"; "")
-    | if length > 32 then .[:31] + "…" else . end
+    | if length > 32 then (.[:31] | sub(" $"; "")) + "…" else . end
     | gsub("\\\\"; "\\\\")')
   [ -z "$clean" ] && return
   printf ' \033[38;5;8m| %s\033[0m' "$clean"

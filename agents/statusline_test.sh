@@ -141,6 +141,14 @@ padded_title=$(run_statusline "{
 }")
 assert_contains agy-padded-title "$padded_title" "| Gemini | Hello there | 10% ctx"
 
+space_cut_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \"Update the readme and the note about it\",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-space-cut-title "$space_cut_title" "| Update the readme and the note… | 10% ctx"
+
 assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
 
 if [ "$failures" -gt 0 ]; then

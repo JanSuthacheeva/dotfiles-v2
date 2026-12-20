@@ -80,7 +80,7 @@ normalize_payload() { ...; }          # stdin: payload JSON -> stdout: normalize
 weekday_of() { ...; }                 # $1: epoch seconds -> stdout: "Mon"
 # Unchanged in shape: reads .rate_limits.<key>.used_percentage and .resets_at.
 limit_segment() { ...; }              # $1 label, $2 key, $3 window seconds -> stdout: segment
-# Prints the conversation title in the faint color: escape sequences and control characters removed, whitespace folded and trimmed, cut to 32 characters; empty when nothing is left.
+# Prints the conversation title in the faint color: escape sequences and control characters removed, whitespace folded and trimmed, cut to 32 characters with no space before the ellipsis; empty when nothing is left.
 title_segment() { ...; }              # $1: title -> stdout: segment
 ```
 
