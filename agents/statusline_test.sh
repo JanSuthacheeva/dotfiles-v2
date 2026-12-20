@@ -89,65 +89,29 @@ titled=$(run_statusline "{
   \"conversation_title\": \"Responding To Test Prompt\",
   \"context_window\": {\"used_percentage\": 10}
 }")
-assert_contains agy-title "$titled" "| Gemini Helium (Medium) | Responding To Test Prompt | 10% ctx"
+assert_contains agy-no-title "$titled" "| Gemini Helium (Medium) | 10% ctx"
+assert_not_contains agy-no-title "$titled" "Responding To Test Prompt"
 
-long_title=$(run_statusline "{
+osc_model=$(run_statusline "{
   \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini Helium (Medium)\"},
-  \"conversation_title\": \"Ein sehr langer Titel für das Gespräch über Themes\",
+  \"model\": {\"display_name\": \"\\u001b]0;pwned\\u0007Gemini\"},
   \"context_window\": {\"used_percentage\": 10}
 }")
-assert_contains agy-long-title "$long_title" "| Ein sehr langer Titel für das G… | 10% ctx"
+assert_contains agy-osc-model "$osc_model" "STARSHIP | Gemini | 10% ctx"
 
-backslash_title=$(run_statusline "{
+empty_model=$(run_statusline "{
   \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \"Fix C:\\\\temp\\\\new paths\",
+  \"model\": {\"display_name\": \" \\u001b[0m\\u0007 \"},
   \"context_window\": {\"used_percentage\": 10}
 }")
-assert_contains agy-backslash-title "$backslash_title" '| Fix C:\temp\new paths | 10% ctx'
+assert_contains agy-empty-model "$empty_model" "STARSHIP | 10% ctx"
 
-control_title=$(printf '%s' "{
+padded_model=$(run_statusline "{
   \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \"Line one\\nline\\u001b[31m two\",
-  \"context_window\": {\"used_percentage\": 10}
-}" | PATH="$tmp/bin:$PATH" bash "$here/statusline.sh")
-assert_not_contains agy-control-title "$control_title" $'\n'
-assert_not_contains agy-control-title "$control_title" $'\033[31m'
-assert_contains agy-control-title "$(printf '%s' "$control_title" | sed $'s/\033\\[[0-9;]*m//g')" "| Line one line two | 10% ctx"
-
-osc_title=$(run_statusline "{
-  \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \"\\u001b]0;pwned\\u0007Tidy up\",
+  \"model\": {\"display_name\": \"   Gemini   Pro  \"},
   \"context_window\": {\"used_percentage\": 10}
 }")
-assert_contains agy-osc-title "$osc_title" "| Gemini | Tidy up | 10% ctx"
-
-empty_title=$(run_statusline "{
-  \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \" \\u001b[0m\\u0007 \",
-  \"context_window\": {\"used_percentage\": 10}
-}")
-assert_contains agy-empty-title "$empty_title" "| Gemini | 10% ctx"
-
-padded_title=$(run_statusline "{
-  \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \"   Hello there  \",
-  \"context_window\": {\"used_percentage\": 10}
-}")
-assert_contains agy-padded-title "$padded_title" "| Gemini | Hello there | 10% ctx"
-
-space_cut_title=$(run_statusline "{
-  \"cwd\": \"$tmp/work\",
-  \"model\": {\"display_name\": \"Gemini\"},
-  \"conversation_title\": \"Update the readme and the note about it\",
-  \"context_window\": {\"used_percentage\": 10}
-}")
-assert_contains agy-space-cut-title "$space_cut_title" "| Update the readme and the note… | 10% ctx"
+assert_contains agy-padded-model "$padded_model" "STARSHIP | Gemini Pro | 10% ctx"
 
 odd_model=$(printf '%s' "{
   \"cwd\": \"$tmp/work\",
@@ -157,7 +121,7 @@ odd_model=$(printf '%s' "{
 assert_not_contains agy-odd-model "$odd_model" $'\033[31m'
 assert_contains agy-odd-model "$(printf '%s' "$odd_model" | sed $'s/\033\\[[0-9;]*m//g')" '| Gemini\nano Pro | 10% ctx'
 
-assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
+assert_contains claude-model "$claude" "| Opus | 42% ctx"
 
 if [ "$failures" -gt 0 ]; then
   printf '%d failure(s)\n' "$failures"
