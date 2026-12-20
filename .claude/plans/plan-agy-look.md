@@ -82,6 +82,8 @@ weekday_of() { ...; }                 # $1: epoch seconds -> stdout: "Mon"
 limit_segment() { ...; }              # $1 label, $2 key, $3 window seconds -> stdout: segment
 # Prints the conversation title in the faint color: escape sequences and control characters removed, whitespace folded and trimmed, cut to 32 characters with no space before the ellipsis; empty when nothing is left.
 title_segment() { ...; }              # $1: title -> stdout: segment
+# Removes escape sequences and control characters, folds and trims whitespace, cuts to $2 characters (0: no cut), and doubles backslashes for printf %b.
+clean_text() { ...; }                 # $1: text, $2: max length -> stdout: clean text
 ```
 
 **`agents/statusline_test.sh`** (new) - feeds fixture payloads to `statusline.sh` with `starship` stubbed on `PATH`, strips ANSI, asserts the visible text.
@@ -187,6 +189,7 @@ Status line refresh (agy or Claude):
 - [x] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
 - [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
 - [x] In `title_segment`, strip whole ANSI escape sequences (not only the ESC byte), trim the title, and skip the segment when nothing is left, with tests for an escape sequence, a control-only title and leading whitespace (review item 3)
+- [ ] Extract the title cleanup into `clean_text` and run `model.display_name` through it too, with a test for a model name carrying a backslash and an escape sequence (second review)
 
 ## Review
 
