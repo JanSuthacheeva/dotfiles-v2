@@ -193,23 +193,23 @@ Status line refresh (agy or Claude):
 
 ## Review
 
-Two passes: the first at 4842bff covered the whole branch, the second covered the commits after it (98c1add, 7584f7b: stripping escape sequences from the title).
+Three passes: the first at 4842bff covered the whole branch, the second the commits after it (98c1add to ca95c2a: stripping escape sequences from the title), the third the commits after 1cc19a1 (76725d6, a5acd12: `clean_text` for the model name).
 
 **Fixed**
 
 - agy's model-generated `conversation_title` was printed verbatim: a newline split the status line in two and a raw ESC byte reached the terminal. `title_segment` now folds whitespace and drops control characters before the cut, with a test (8c7242a).
-- Title cleanup left residue: `\u001b[31m` showed as `[31m`, a control-only title rendered an empty `|  |` segment, leading whitespace left a double space. Whole OSC/CSI sequences are now stripped, the title trimmed and an empty one skipped, with tests (7584f7b, the plan's last task).
+- Title cleanup left residue: `\u001b[31m` showed as `[31m`, a control-only title rendered an empty `|  |` segment, leading whitespace left a double space. Whole OSC/CSI sequences are now stripped, the title trimmed and an empty one skipped, with tests (7584f7b).
 - A cut that landed on a word boundary showed a space before the ellipsis (`the note …`). The cut is now trimmed before the ellipsis, with a test (6f8d86d).
-- The `agy-3p` test was flaky: the fixture reset in exactly 600 s, so a clock tick between jq's `now` and the script's `date +%s` gave `9m` instead of `10m` (reproduced with a `date` stub one second ahead). The fixture now uses 630 s (ca95c2a).
+- The `agy-3p` test was flaky: the fixture reset in exactly 600 s, so a clock tick between jq's `now` and the script's `date +%s` gave `9m` instead of `10m`. The fixture now uses 630 s (ca95c2a).
+- `model.display_name` reached the final `printf '%b'` uncleaned, so `\n` in it became a real newline and an escape sequence reached the terminal (open item of the second pass). The title's jq cleanup is now `clean_text`, run on the model name too (a5acd12, the plan's last task). The third pass confirmed the `agy-odd-model` test fails without that line and probed OSC 8 links, `\c`, a trailing backslash, tabs and CR, `%` and a whitespace-only name: all clean, an empty name skips the segment. No new findings.
 
 **Open**
 
 - Deploy steps, already decided: after the merge, re-point `~/.claude/statusline-command.sh`, `~/.gemini/antigravity-cli/statusline.sh` and `~/.gemini/antigravity-cli/themes` from this worktree to the main checkout; on the Linux machine, run one theme change and check `~/.gemini/antigravity-cli/themes/noctalia.json` (`{{mode}}` and `colors.hover` render, lowercase `base`, `themes` folder created). The Mac scheme stays light only.
-- `model.display_name` reaches the final `printf '%b'` without the title's cleanup (pre-existing, from the security review): a backslash or escape byte in it would be interpreted. It comes from agy's and Claude's own model list, not model output, so the risk is low. Recommendation: leave it, or run it through the same jq cleanup if it ever matters.
 
 **Where to look**
 
-1. `agents/statusline.sh` `title_segment()`: the jq pipeline - OSC, CSI, other ESC pairs, whitespace, control characters, trim, cut, backslash doubling for `%b`.
+1. `agents/statusline.sh` `clean_text()`: the jq pipeline - OSC, CSI, other ESC pairs, whitespace, control characters, trim, optional cut, backslash doubling for `%b` - and its two callers (model name, `title_segment`).
 2. `agents/statusline.sh` `normalize_payload()`: the family choice (`model.id` starting with `gemini` -> `gemini-*`, else `3p-*`) and the `rate_limits` mapping.
 3. `noctalia/templates/agy.json` against noctalia's template variables (`{{mode}}`, `colors.hover`).
 
@@ -217,6 +217,6 @@ Routine, can be skimmed: `agy/themes/noctalia.json` (equal to the template rende
 
 **Checks**
 
-- `bash agents/statusline_test.sh` and `shellcheck agents/*.sh` pass at ca95c2a (15 consecutive runs green before the flake fix; the flake was proven with a stubbed clock).
-- `/security-review` ran on `main...HEAD` in the first pass and on `4842bff..HEAD` in the second: no findings at the reporting threshold.
-- Both passes' fixes were reviewed by a separate agent: correct, no regressions.
+- `bash agents/statusline_test.sh` and `shellcheck agents/*.sh` pass at a5acd12.
+- `/security-review` ran on `main...HEAD` in the first pass, on `4842bff..HEAD` in the second and on `1cc19a1...HEAD` in the third: no findings.
+- The first two passes' fixes were reviewed by a separate agent: correct, no regressions. The third pass made no fixes.
