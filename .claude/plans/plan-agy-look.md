@@ -80,7 +80,7 @@ normalize_payload() { ...; }          # stdin: payload JSON -> stdout: normalize
 weekday_of() { ...; }                 # $1: epoch seconds -> stdout: "Mon"
 # Unchanged in shape: reads .rate_limits.<key>.used_percentage and .resets_at.
 limit_segment() { ...; }              # $1 label, $2 key, $3 window seconds -> stdout: segment
-# Prints the conversation title in the faint color, on one line without control characters, cut to 32 characters; empty when absent.
+# Prints the conversation title in the faint color: escape sequences and control characters removed, whitespace folded and trimmed, cut to 32 characters; empty when nothing is left.
 title_segment() { ...; }              # $1: title -> stdout: segment
 ```
 
@@ -186,7 +186,7 @@ Status line refresh (agy or Claude):
 - [x] Add `agy/themes/noctalia.json` as the tokyonight light render, link `~/.gemini/antigravity-cli/themes` to `agy/themes`, and check `cli.log` has no scheme warning
 - [x] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
 - [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
-- [ ] In `title_segment`, strip whole ANSI escape sequences (not only the ESC byte), trim the title, and skip the segment when nothing is left, with tests for an escape sequence, a control-only title and leading whitespace (review item 3)
+- [x] In `title_segment`, strip whole ANSI escape sequences (not only the ESC byte), trim the title, and skip the segment when nothing is left, with tests for an escape sequence, a control-only title and leading whitespace (review item 3)
 
 ## Review
 

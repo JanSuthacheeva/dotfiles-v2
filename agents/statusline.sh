@@ -80,9 +80,20 @@ model_segment=""
 ##----------------------------------------------------------------------
 title_segment() {
   [ -z "$1" ] && return
-  local cut
-  cut=$(jq -rn --arg t "$1" '$t | gsub("\\s+"; " ") | gsub("[[:cntrl:]]"; "") | if length > 32 then .[:31] + "…" else . end | gsub("\\\\"; "\\\\")')
-  printf ' \033[38;5;8m| %s\033[0m' "$cut"
+  local clean
+  clean=$(jq -rn --arg t "$1" '
+    $t
+    | gsub("\u001b\\][^\u0007\u001b]*(\u0007|\u001b\\\\)?"; "")
+    | gsub("\u001b\\[[0-?]*[ -/]*[@-~]"; "")
+    | gsub("\u001b."; "")
+    | gsub("\\s+"; " ")
+    | gsub("[[:cntrl:]]"; "")
+    | gsub(" +"; " ")
+    | sub("^ "; "") | sub(" $"; "")
+    | if length > 32 then .[:31] + "…" else . end
+    | gsub("\\\\"; "\\\\")')
+  [ -z "$clean" ] && return
+  printf ' \033[38;5;8m| %s\033[0m' "$clean"
 }
 
 ##----------------------------------------------------------------------

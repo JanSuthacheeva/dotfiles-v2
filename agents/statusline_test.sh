@@ -115,7 +115,31 @@ control_title=$(printf '%s' "{
 }" | PATH="$tmp/bin:$PATH" bash "$here/statusline.sh")
 assert_not_contains agy-control-title "$control_title" $'\n'
 assert_not_contains agy-control-title "$control_title" $'\033[31m'
-assert_contains agy-control-title "$(printf '%s' "$control_title" | sed $'s/\033\\[[0-9;]*m//g')" "| Line one line[31m two | 10% ctx"
+assert_contains agy-control-title "$(printf '%s' "$control_title" | sed $'s/\033\\[[0-9;]*m//g')" "| Line one line two | 10% ctx"
+
+osc_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \"\\u001b]0;pwned\\u0007Tidy up\",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-osc-title "$osc_title" "| Gemini | Tidy up | 10% ctx"
+
+empty_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \" \\u001b[0m\\u0007 \",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-empty-title "$empty_title" "| Gemini | 10% ctx"
+
+padded_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \"   Hello there  \",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-padded-title "$padded_title" "| Gemini | Hello there | 10% ctx"
 
 assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
 
