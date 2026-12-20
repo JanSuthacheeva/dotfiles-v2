@@ -83,6 +83,32 @@ assert_contains agy-no-quota "$no_quota" "| 10% ctx"
 assert_not_contains agy-no-quota "$no_quota" "5h"
 assert_not_contains agy-no-quota "$no_quota" "7d"
 
+titled=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini Helium (Medium)\"},
+  \"conversation_title\": \"Responding To Test Prompt\",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-title "$titled" "| Gemini Helium (Medium) | Responding To Test Prompt | 10% ctx"
+
+long_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini Helium (Medium)\"},
+  \"conversation_title\": \"Ein sehr langer Titel für das Gespräch über Themes\",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-long-title "$long_title" "| Ein sehr langer Titel für das G… | 10% ctx"
+
+backslash_title=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \"Fix C:\\\\temp\\\\new paths\",
+  \"context_window\": {\"used_percentage\": 10}
+}")
+assert_contains agy-backslash-title "$backslash_title" '| Fix C:\temp\new paths | 10% ctx'
+
+assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
+
 if [ "$failures" -gt 0 ]; then
   printf '%d failure(s)\n' "$failures"
   exit 1

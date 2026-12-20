@@ -37,6 +37,7 @@ weekday_of() {
 input=$(normalize_payload)
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd')
 model=$(printf '%s' "$input" | jq -r '.model.display_name // empty')
+title=$(printf '%s' "$input" | jq -r '.conversation_title // empty')
 remaining=$(printf '%s' "$input" | jq -r '.context_window.remaining_percentage // empty')
 used=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // empty')
 
@@ -73,6 +74,16 @@ starship_line=$(printf '%s' "$starship_line" | sed -e 's/%{//g' -e 's/%}//g' -e 
 ##----------------------------------------------------------------------
 model_segment=""
 [ -n "$model" ] && model_segment=" \033[38;5;8m|\033[0m \033[38;5;6m${model}\033[0m"
+
+##----------------------------------------------------------------------
+## 2b. Conversation title (agy only), faint, cut to 32 characters
+##----------------------------------------------------------------------
+title_segment() {
+  [ -z "$1" ] && return
+  local cut
+  cut=$(jq -rn --arg t "$1" '$t | if length > 32 then .[:31] + "…" else . end | gsub("\\\\"; "\\\\")')
+  printf ' \033[38;5;8m| %s\033[0m' "$cut"
+}
 
 ##----------------------------------------------------------------------
 ## 3. Context used %
@@ -161,4 +172,4 @@ if git --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   [ -n "$diff_segment" ] && git_segment=" \033[38;5;8m|\033[0m ${diff_segment}"
 fi
 
-printf '%b\n' "${starship_line}${model_segment}${context_segment}${limits_segment}${git_segment}"
+printf '%b\n' "${starship_line}${model_segment}$(title_segment "$title")${context_segment}${limits_segment}${git_segment}"
