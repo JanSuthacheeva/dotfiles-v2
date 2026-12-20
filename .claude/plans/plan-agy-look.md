@@ -190,27 +190,30 @@ Status line refresh (agy or Claude):
 
 ## Review
 
+Two passes: the first at 4842bff covered the whole branch, the second covered the commits after it (98c1add, 7584f7b: stripping escape sequences from the title).
+
 **Fixed**
 
 - agy's model-generated `conversation_title` was printed verbatim: a newline split the status line in two and a raw ESC byte reached the terminal. `title_segment` now folds whitespace and drops control characters before the cut, with a test (8c7242a).
+- Title cleanup left residue: `\u001b[31m` showed as `[31m`, a control-only title rendered an empty `|  |` segment, leading whitespace left a double space. Whole OSC/CSI sequences are now stripped, the title trimmed and an empty one skipped, with tests (7584f7b, the plan's last task).
+- A cut that landed on a word boundary showed a space before the ellipsis (`the note …`). The cut is now trimmed before the ellipsis, with a test (6f8d86d).
+- The `agy-3p` test was flaky: the fixture reset in exactly 600 s, so a clock tick between jq's `now` and the script's `date +%s` gave `9m` instead of `10m` (reproduced with a `date` stub one second ahead). The fixture now uses 630 s (ca95c2a).
 
 **Open**
 
-- The live links point into this worktree, not the main checkout: `~/.claude/statusline-command.sh`, `~/.gemini/antigravity-cli/statusline.sh` and `~/.gemini/antigravity-cli/themes` all resolve to `.saaio/worktrees/agy-theme-statusline/...`, while every other link (`~/.claude/settings.json`, `~/.codex/themes`, `~/.config/starship`) targets `~/projects/dotfiles-v2/...`. When the worktree is removed, Claude Code's status line, agy's status line and the agy scheme all break. Recommendation: after merging, re-point the three links to `~/projects/dotfiles-v2/agents/statusline.sh` and `~/projects/dotfiles-v2/agy/themes`.
-- `noctalia/templates/agy.json` uses `{{mode}}` and `colors.hover`, which no other template in the repo uses and which cannot be rendered on the Mac. The committed render was checked against the tokyonight light palette (identical), but not noctalia's own output. Recommendation: on the Linux machine, run one theme change and check that `~/.gemini/antigravity-cli/themes/noctalia.json` has `"base": "light"`/`"dark"` (lowercase) and real hex values, and that noctalia creates the `themes` folder if missing.
-- Title cleanup leaves cosmetic residue (from the fix review, not fixed): only the ESC byte is dropped, so `\u001b[31m` shows as `[31m`; a title made only of control characters renders an empty `|  |` segment; leading whitespace leaves a double space. Recommendation: strip whole CSI sequences, trim, and skip an empty title, if it ever shows up in practice.
-- agy's native JSON supports adaptive light/dark in one file; the Mac render is fixed to light (plan assumption 5). Fine as decided; noted in case the Mac terminal switches to dark.
+- Deploy steps, already decided: after the merge, re-point `~/.claude/statusline-command.sh`, `~/.gemini/antigravity-cli/statusline.sh` and `~/.gemini/antigravity-cli/themes` from this worktree to the main checkout; on the Linux machine, run one theme change and check `~/.gemini/antigravity-cli/themes/noctalia.json` (`{{mode}}` and `colors.hover` render, lowercase `base`, `themes` folder created). The Mac scheme stays light only.
+- `model.display_name` reaches the final `printf '%b'` without the title's cleanup (pre-existing, from the security review): a backslash or escape byte in it would be interpreted. It comes from agy's and Claude's own model list, not model output, so the risk is low. Recommendation: leave it, or run it through the same jq cleanup if it ever matters.
 
 **Where to look**
 
-1. The three symlinks above - the one real risk before the worktree is cleaned up.
+1. `agents/statusline.sh` `title_segment()`: the jq pipeline - OSC, CSI, other ESC pairs, whitespace, control characters, trim, cut, backslash doubling for `%b`.
 2. `agents/statusline.sh` `normalize_payload()`: the family choice (`model.id` starting with `gemini` -> `gemini-*`, else `3p-*`) and the `rate_limits` mapping.
 3. `noctalia/templates/agy.json` against noctalia's template variables (`{{mode}}`, `colors.hover`).
 
-Routine, can be skimmed: `agy/themes/noctalia.json` (verified equal to the template rendered with tokyonight light), the `theme.toml` entry, the test harness.
+Routine, can be skimmed: `agy/themes/noctalia.json` (equal to the template rendered with tokyonight light), the `theme.toml` entry, the test harness.
 
 **Checks**
 
-- `bash agents/statusline_test.sh` and `shellcheck agents/*.sh` pass at 8c7242a.
-- `/security-review` ran on `main...HEAD`: no findings at the reporting threshold.
-- The fix was reviewed by a separate agent: correct, no regressions; its minor notes are listed under Open.
+- `bash agents/statusline_test.sh` and `shellcheck agents/*.sh` pass at ca95c2a (15 consecutive runs green before the flake fix; the flake was proven with a stubbed clock).
+- `/security-review` ran on `main...HEAD` in the first pass and on `4842bff..HEAD` in the second: no findings at the reporting threshold.
+- Both passes' fixes were reviewed by a separate agent: correct, no regressions.
