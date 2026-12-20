@@ -184,5 +184,5 @@ Status line refresh (agy or Claude):
 - [x] Add `title_segment` to `agents/statusline.sh` with tests for a long title (cut to 32) and a missing title
 - [x] Add `noctalia/templates/agy.json` and the `[theme.templates.user.agy]` entry in `noctalia/theme.toml`
 - [x] Add `agy/themes/noctalia.json` as the tokyonight light render, link `~/.gemini/antigravity-cli/themes` to `agy/themes`, and check `cli.log` has no scheme warning
-- [ ] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
-- [ ] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
+- [x] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
+- [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
