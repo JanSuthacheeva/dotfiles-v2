@@ -44,6 +44,45 @@ assert_contains claude "$claude" "STARSHIP | Opus | 42% ctx"
 assert_contains claude "$claude" "| 5h 20% ↻30m"
 assert_contains claude "$claude" "| 7d 5% ↻"
 
+agy_quota="{
+  \"3p-5h\": {\"remaining_fraction\": 0.5, \"reset_in_seconds\": 600},
+  \"3p-weekly\": {\"remaining_fraction\": 0.9, \"reset_in_seconds\": 7300},
+  \"gemini-5h\": {\"remaining_fraction\": 0.75, \"reset_time\": \"2026-12-20T10:43:57Z\", \"reset_in_seconds\": 1830},
+  \"gemini-weekly\": {\"remaining_fraction\": 0.96, \"reset_time\": \"2026-12-27T05:43:57Z\", \"reset_in_seconds\": 300000}
+}"
+
+gemini=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"id\": \"Gemini Helium (Medium)\", \"display_name\": \"Gemini Helium (Medium)\"},
+  \"context_window\": {\"used_percentage\": 3.88, \"remaining_percentage\": 96.12},
+  \"quota\": $agy_quota,
+  \"email\": \"someone@example.com\"
+}")
+assert_contains agy-gemini "$gemini" "STARSHIP | Gemini Helium (Medium) | 4% ctx"
+assert_contains agy-gemini "$gemini" "| 5h 25% ↻30m"
+assert_contains agy-gemini "$gemini" "| 7d 4% ↻$(jq -rn --argjson t $((now + 300000)) '$t | localtime | strftime("%a")')"
+assert_not_contains agy-gemini "$gemini" "someone@example.com"
+assert_not_contains agy-gemini "$gemini" "example.com"
+
+claude_on_agy=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"id\": \"Claude Opus 5.5 (Thinking)\", \"display_name\": \"Claude Opus 5.5 (Thinking)\"},
+  \"context_window\": {\"used_percentage\": 10},
+  \"quota\": $agy_quota
+}")
+assert_contains agy-3p "$claude_on_agy" "| 5h 50% ↻10m"
+assert_contains agy-3p "$claude_on_agy" "| 7d 10% ↻2h01"
+
+no_quota=$(run_statusline "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"id\": \"Gemini Helium (Medium)\", \"display_name\": \"Gemini Helium (Medium)\"},
+  \"context_window\": {\"used_percentage\": 10},
+  \"quota\": {\"gemini-5h\": {\"reset_in_seconds\": 1830}}
+}")
+assert_contains agy-no-quota "$no_quota" "| 10% ctx"
+assert_not_contains agy-no-quota "$no_quota" "5h"
+assert_not_contains agy-no-quota "$no_quota" "7d"
+
 if [ "$failures" -gt 0 ]; then
   printf '%d failure(s)\n' "$failures"
   exit 1

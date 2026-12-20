@@ -1,14 +1,40 @@
 #!/bin/bash
-# Status line: renders the user's actual Starship prompt (mirrors
-# ~/.config/starship.toml / $STARSHIP_CONFIG modules & style via the real
-# `starship` binary, with the trailing prompt-character module disabled -
-# a status line is not an input prompt, so no dangling chevron), then
-# appends Claude-specific info: model name, used context %, 5h/7d rate
-# limits, and git diff +/- line counts.
+# Status line for Claude Code and the Antigravity CLI (agy): renders the
+# user's actual Starship prompt (mirrors ~/.config/starship.toml /
+# $STARSHIP_CONFIG modules & style via the real `starship` binary, with the
+# trailing prompt-character module disabled - a status line is not an input
+# prompt, so no dangling chevron), then appends model name, used context %,
+# 5h/7d rate limits, and git diff +/- line counts.
+#
+# agy's payload carries the account email: never read or print it.
 
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
-input=$(cat)
+# agy reports quota as remaining fractions per model family; map the
+# active family's buckets to Claude's rate_limits shape.
+normalize_payload() {
+  jq -c '
+    def limit($bucket):
+      select($bucket.remaining_fraction != null)
+      | {used_percentage: ((1 - $bucket.remaining_fraction) * 100)}
+        + (if $bucket.reset_in_seconds != null
+           then {resets_at: (now + $bucket.reset_in_seconds | floor)}
+           else {} end);
+    if .quota != null and .rate_limits == null then
+      ((.model.id // .model.display_name // "") | test("^gemini"; "i")) as $gemini
+      | (if $gemini then "gemini" else "3p" end) as $family
+      | .rate_limits = (
+          {}
+          + ([limit(.quota["\($family)-5h"] // {})] | if length > 0 then {five_hour: .[0]} else {} end)
+          + ([limit(.quota["\($family)-weekly"] // {})] | if length > 0 then {seven_day: .[0]} else {} end))
+    else . end'
+}
+
+weekday_of() {
+  jq -rn --argjson t "$1" '$t | localtime | strftime("%a")'
+}
+
+input=$(normalize_payload)
 dir=$(printf '%s' "$input" | jq -r '.workspace.current_dir // .cwd')
 model=$(printf '%s' "$input" | jq -r '.model.display_name // empty')
 remaining=$(printf '%s' "$input" | jq -r '.context_window.remaining_percentage // empty')
@@ -95,7 +121,7 @@ limit_segment() {
     local left=$((resets - now))
     [ "$left" -lt 0 ] && left=0
     if [ "$left" -ge 86400 ]; then
-      reset_label=" ↻$(date -r "$resets" +%a)"
+      reset_label=" ↻$(weekday_of "$resets")"
     elif [ "$left" -ge 3600 ]; then
       reset_label=$(printf ' ↻%dh%02d' $((left / 3600)) $((left % 3600 / 60)))
     else
