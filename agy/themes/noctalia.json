@@ -1,0 +1,40 @@
+{
+  "name": "noctalia",
+  "base": "light",
+  "colors": {
+    "bg": "#e1e2e7",
+    "fg": "#3760bf",
+    "accent": "#2e7de9",
+    "userFg": "#2e7de9",
+    "agentFg": "#3760bf",
+    "toolFg": "#9854f1",
+    "taskFg": "#118c74",
+    "linkFg": "#007197",
+    "mutedFg": "#6172b0",
+    "dimFg": "#848cb5",
+    "border": "#848cb5",
+    "lineNumFg": "#848cb5",
+    "hoverBg": "#c4c8da",
+    "searchBg": "#b7c1e3",
+    "errorFg": "#f52a65",
+    "warningFg": "#8c6c3e",
+    "success": "#587539",
+    "addFg": "#587539",
+    "removeFg": "#f52a65"
+  },
+  "code": {
+    "keyword": "#9854f1",
+    "string": "#587539",
+    "comment": "#848cb5",
+    "number": "#8c6c3e",
+    "constant": "#8c6c3e",
+    "function": "#2e7de9",
+    "type": "#007197",
+    "builtin": "#007197",
+    "operator": "#6172b0",
+    "variable": "#3760bf",
+    "property": "#118c74",
+    "attribute": "#8c6c3e",
+    "tag": "#f52a65"
+  }
+}
