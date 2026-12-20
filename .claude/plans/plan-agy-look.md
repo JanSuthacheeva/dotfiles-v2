@@ -6,7 +6,7 @@ Implementation page: https://claude.ai/artifact/UGPdr1vhrUvZknzWAJCzuV
 
 - Theme: a noctalia user template writes one native agy scheme, `noctalia`, with `"base": "{{ mode }}"`. Noctalia rewrites it on every theme change; agy reloads it live. The Mac, where noctalia does not run, gets a committed tokyonight light render, linked into place.
 - Status line: `~/.claude/statusline-command.sh` moves into the repo as `agents/statusline.sh`. A jq step maps agy's `quota` to Claude's `rate_limits` shape, so Claude and agy share one script and one look.
-- agy's `conversation_title` is shown after the model, in the faint color (ANSI 8), whitespace runs folded to one space, control characters dropped, cut to 32 characters. Claude payloads have none, so Claude's line is unchanged.
+- agy's `conversation_title` is not shown: it was cut after the branch merged, as noise. A test asserts an agy payload's title never reaches the line.
 - agy's `5h` and `weekly` buckets are labelled `5h` and `7d`, like Claude's.
 - The script never reads the payload's `email` field; a test asserts it is never printed.
 
@@ -80,10 +80,8 @@ normalize_payload() { ...; }          # stdin: payload JSON -> stdout: normalize
 weekday_of() { ...; }                 # $1: epoch seconds -> stdout: "Mon"
 # Unchanged in shape: reads .rate_limits.<key>.used_percentage and .resets_at.
 limit_segment() { ...; }              # $1 label, $2 key, $3 window seconds -> stdout: segment
-# Prints the conversation title in the faint color: escape sequences and control characters removed, whitespace folded and trimmed, cut to 32 characters with no space before the ellipsis; empty when nothing is left.
-title_segment() { ...; }              # $1: title -> stdout: segment
-# Removes escape sequences and control characters, folds and trims whitespace, cuts to $2 characters (0: no cut), and doubles backslashes for printf %b.
-clean_text() { ...; }                 # $1: text, $2: max length -> stdout: clean text
+# Removes escape sequences and control characters, folds and trims whitespace, and doubles backslashes for printf %b.
+clean_text() { ...; }                 # $1: text -> stdout: clean text
 ```
 
 **`agents/statusline_test.sh`** (new) - feeds fixture payloads to `statusline.sh` with `starship` stubbed on `PATH`, strips ANSI, asserts the visible text.
@@ -116,7 +114,6 @@ agy payload fields the script reads:
   "cwd": "string",
   "workspace": { "current_dir": "string" },
   "model": { "id": "string", "display_name": "string" },
-  "conversation_title": "string",
   "context_window": { "used_percentage": 3.88, "remaining_percentage": 96.11 },
   "quota": {
     "gemini-5h":     { "remaining_fraction": 0.9987, "reset_time": "2026-12-20T10:43:57Z", "reset_in_seconds": 17786 },
@@ -157,9 +154,9 @@ Status line refresh (agy or Claude):
 2. statusline.sh -> `normalize_payload()`: normalized JSON (no `.quota`: unchanged)
 3. statusline.sh -> `starship prompt --path dir`: prompt line, `[character]` disabled
    - Error: Starship missing or empty -> abbreviated path.
-4. statusline.sh -> model segment, then `title_segment(title)`, then context segment, then `limit_segment 5h five_hour 18000`, `limit_segment 7d seven_day 604800`, then git diff counts
+4. statusline.sh -> model segment (`clean_text(model)`), then context segment, then `limit_segment 5h five_hour 18000`, `limit_segment 7d seven_day 604800`, then git diff counts
    - Missing field -> its segment is omitted. Not a git repo -> no diff segment.
-5. statusline.sh -> stdout: one ANSI line. Order: Starship, model, title, ctx, 5h, 7d, diff.
+5. statusline.sh -> stdout: one ANSI line. Order: Starship, model, ctx, 5h, 7d, diff.
 
 ## Test seams
 
@@ -190,6 +187,7 @@ Status line refresh (agy or Claude):
 - [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
 - [x] In `title_segment`, strip whole ANSI escape sequences (not only the ESC byte), trim the title, and skip the segment when nothing is left, with tests for an escape sequence, a control-only title and leading whitespace (review item 3)
 - [x] Extract the title cleanup into `clean_text` and run `model.display_name` through it too, with a test for a model name carrying a backslash and an escape sequence (second review)
+- [x] Remove the conversation title (`title_segment`, the `title` variable, `clean_text`'s cut argument); one test that an agy title is not shown, and the OSC, control-only and padded cleanup cases moved onto the model name (follow-up after merge)
 
 ## Review
 
@@ -209,7 +207,7 @@ Three passes: the first at 4842bff covered the whole branch, the second the comm
 
 **Where to look**
 
-1. `agents/statusline.sh` `clean_text()`: the jq pipeline - OSC, CSI, other ESC pairs, whitespace, control characters, trim, optional cut, backslash doubling for `%b` - and its two callers (model name, `title_segment`).
+1. `agents/statusline.sh` `clean_text()`: the jq pipeline - OSC, CSI, other ESC pairs, whitespace, control characters, trim, backslash doubling for `%b` - and its caller, the model name.
 2. `agents/statusline.sh` `normalize_payload()`: the family choice (`model.id` starting with `gemini` -> `gemini-*`, else `3p-*`) and the `rate_limits` mapping.
 3. `noctalia/templates/agy.json` against noctalia's template variables (`{{mode}}`, `colors.hover`).
 
