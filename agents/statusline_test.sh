@@ -107,6 +107,16 @@ backslash_title=$(run_statusline "{
 }")
 assert_contains agy-backslash-title "$backslash_title" '| Fix C:\temp\new paths | 10% ctx'
 
+control_title=$(printf '%s' "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\"},
+  \"conversation_title\": \"Line one\\nline\\u001b[31m two\",
+  \"context_window\": {\"used_percentage\": 10}
+}" | PATH="$tmp/bin:$PATH" bash "$here/statusline.sh")
+assert_not_contains agy-control-title "$control_title" $'\n'
+assert_not_contains agy-control-title "$control_title" $'\033[31m'
+assert_contains agy-control-title "$(printf '%s' "$control_title" | sed $'s/\033\\[[0-9;]*m//g')" "| Line one line[31m two | 10% ctx"
+
 assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
 
 if [ "$failures" -gt 0 ]; then

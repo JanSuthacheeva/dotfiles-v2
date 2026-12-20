@@ -81,7 +81,7 @@ model_segment=""
 title_segment() {
   [ -z "$1" ] && return
   local cut
-  cut=$(jq -rn --arg t "$1" '$t | if length > 32 then .[:31] + "…" else . end | gsub("\\\\"; "\\\\")')
+  cut=$(jq -rn --arg t "$1" '$t | gsub("\\s+"; " ") | gsub("[[:cntrl:]]"; "") | if length > 32 then .[:31] + "…" else . end | gsub("\\\\"; "\\\\")')
   printf ' \033[38;5;8m| %s\033[0m' "$cut"
 }
 

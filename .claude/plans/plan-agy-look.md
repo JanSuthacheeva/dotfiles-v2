@@ -6,7 +6,7 @@ Implementation page: https://claude.ai/artifact/UGPdr1vhrUvZknzWAJCzuV
 
 - Theme: a noctalia user template writes one native agy scheme, `noctalia`, with `"base": "{{ mode }}"`. Noctalia rewrites it on every theme change; agy reloads it live. The Mac, where noctalia does not run, gets a committed tokyonight light render, linked into place.
 - Status line: `~/.claude/statusline-command.sh` moves into the repo as `agents/statusline.sh`. A jq step maps agy's `quota` to Claude's `rate_limits` shape, so Claude and agy share one script and one look.
-- agy's `conversation_title` is shown after the model, in the faint color (ANSI 8), cut to 32 characters. Claude payloads have none, so Claude's line is unchanged.
+- agy's `conversation_title` is shown after the model, in the faint color (ANSI 8), whitespace runs folded to one space, control characters dropped, cut to 32 characters. Claude payloads have none, so Claude's line is unchanged.
 - agy's `5h` and `weekly` buckets are labelled `5h` and `7d`, like Claude's.
 - The script never reads the payload's `email` field; a test asserts it is never printed.
 
@@ -80,7 +80,7 @@ normalize_payload() { ...; }          # stdin: payload JSON -> stdout: normalize
 weekday_of() { ...; }                 # $1: epoch seconds -> stdout: "Mon"
 # Unchanged in shape: reads .rate_limits.<key>.used_percentage and .resets_at.
 limit_segment() { ...; }              # $1 label, $2 key, $3 window seconds -> stdout: segment
-# Prints the conversation title in the faint color, cut to 32 characters; empty when absent.
+# Prints the conversation title in the faint color, on one line without control characters, cut to 32 characters; empty when absent.
 title_segment() { ...; }              # $1: title -> stdout: segment
 ```
 
