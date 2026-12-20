@@ -179,7 +179,7 @@ Status line refresh (agy or Claude):
 ## Tasks
 
 - [x] Move `~/.claude/statusline-command.sh` verbatim to `agents/statusline.sh` and link `~/.claude/statusline-command.sh` to it; check Claude's status line still renders
-- [ ] Add `agents/statusline_test.sh` (`run_statusline`, `assert_contains`, `assert_not_contains`) with the Claude fixture passing against the moved script
+- [x] Add `agents/statusline_test.sh` (`run_statusline`, `assert_contains`, `assert_not_contains`) with the Claude fixture passing against the moved script
 - [ ] Add `normalize_payload` and `weekday_of` to `agents/statusline.sh`, with agy fixtures in the test: 5h and 7d labels and percentages, no-quota payload, fake email never printed
 - [ ] Add `title_segment` to `agents/statusline.sh` with tests for a long title (cut to 32) and a missing title
 - [ ] Add `noctalia/templates/agy.json` and the `[theme.templates.user.agy]` entry in `noctalia/theme.toml`

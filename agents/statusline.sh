@@ -14,7 +14,7 @@ model=$(printf '%s' "$input" | jq -r '.model.display_name // empty')
 remaining=$(printf '%s' "$input" | jq -r '.context_window.remaining_percentage // empty')
 used=$(printf '%s' "$input" | jq -r '.context_window.used_percentage // empty')
 
-cd "$dir" 2>/dev/null
+cd "$dir" 2>/dev/null || true
 
 ##----------------------------------------------------------------------
 ## 1. Starship segment (mirrors the user's config/modules/style)
@@ -109,12 +109,10 @@ limit_segment() {
 limits_segment="$(limit_segment 5h five_hour 18000)$(limit_segment 7d seven_day 604800)"
 
 ##----------------------------------------------------------------------
-## 5. Git branch + diff +/- line counts
+## 5. Git diff +/- line counts
 ##----------------------------------------------------------------------
 git_segment=""
 if git --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  branch=$(git --no-optional-locks symbolic-ref --short HEAD 2>/dev/null || git --no-optional-locks rev-parse --short HEAD 2>/dev/null)
-
   numstat=$(git --no-optional-locks diff --numstat HEAD -- 2>/dev/null)
   if [ -z "$numstat" ] && ! git --no-optional-locks rev-parse HEAD >/dev/null 2>&1; then
     numstat=$( { git --no-optional-locks diff --numstat -- 2>/dev/null; git --no-optional-locks diff --numstat --cached -- 2>/dev/null; } )
