@@ -45,7 +45,7 @@ assert_contains claude "$claude" "| 5h 20% ↻30m"
 assert_contains claude "$claude" "| 7d 5% ↻"
 
 agy_quota="{
-  \"3p-5h\": {\"remaining_fraction\": 0.5, \"reset_in_seconds\": 600},
+  \"3p-5h\": {\"remaining_fraction\": 0.5, \"reset_in_seconds\": 630},
   \"3p-weekly\": {\"remaining_fraction\": 0.9, \"reset_in_seconds\": 7300},
   \"gemini-5h\": {\"remaining_fraction\": 0.75, \"reset_time\": \"2026-12-20T10:43:57Z\", \"reset_in_seconds\": 1830},
   \"gemini-weekly\": {\"remaining_fraction\": 0.96, \"reset_time\": \"2026-12-27T05:43:57Z\", \"reset_in_seconds\": 300000}
