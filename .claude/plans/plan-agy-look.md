@@ -189,7 +189,7 @@ Status line refresh (agy or Claude):
 - [x] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
 - [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
 - [x] In `title_segment`, strip whole ANSI escape sequences (not only the ESC byte), trim the title, and skip the segment when nothing is left, with tests for an escape sequence, a control-only title and leading whitespace (review item 3)
-- [ ] Extract the title cleanup into `clean_text` and run `model.display_name` through it too, with a test for a model name carrying a backslash and an escape sequence (second review)
+- [x] Extract the title cleanup into `clean_text` and run `model.display_name` through it too, with a test for a model name carrying a backslash and an escape sequence (second review)
 
 ## Review
 

@@ -149,6 +149,14 @@ space_cut_title=$(run_statusline "{
 }")
 assert_contains agy-space-cut-title "$space_cut_title" "| Update the readme and the note… | 10% ctx"
 
+odd_model=$(printf '%s' "{
+  \"cwd\": \"$tmp/work\",
+  \"model\": {\"display_name\": \"Gemini\\\\nano\\u001b[31m Pro\\n\"},
+  \"context_window\": {\"used_percentage\": 10}
+}" | PATH="$tmp/bin:$PATH" bash "$here/statusline.sh")
+assert_not_contains agy-odd-model "$odd_model" $'\033[31m'
+assert_contains agy-odd-model "$(printf '%s' "$odd_model" | sed $'s/\033\\[[0-9;]*m//g')" '| Gemini\nano Pro | 10% ctx'
+
 assert_contains claude-no-title "$claude" "| Opus | 42% ctx"
 
 if [ "$failures" -gt 0 ]; then

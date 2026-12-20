@@ -30,6 +30,23 @@ normalize_payload() {
     else . end'
 }
 
+# Payload text goes into printf %b: drop escape sequences and control
+# characters, keep it on one line, and double backslashes.
+clean_text() {
+  [ -z "$1" ] && return
+  jq -rn --arg t "$1" --argjson max "$2" '
+    $t
+    | gsub("\u001b\\][^\u0007\u001b]*(\u0007|\u001b\\\\)?"; "")
+    | gsub("\u001b\\[[0-?]*[ -/]*[@-~]"; "")
+    | gsub("\u001b."; "")
+    | gsub("\\s+"; " ")
+    | gsub("[[:cntrl:]]"; "")
+    | gsub(" +"; " ")
+    | sub("^ "; "") | sub(" $"; "")
+    | if $max > 0 and length > $max then (.[:$max - 1] | sub(" $"; "")) + "…" else . end
+    | gsub("\\\\"; "\\\\")'
+}
+
 weekday_of() {
   jq -rn --argjson t "$1" '$t | localtime | strftime("%a")'
 }
@@ -72,6 +89,7 @@ starship_line=$(printf '%s' "$starship_line" | sed -e 's/%{//g' -e 's/%}//g' -e 
 ##----------------------------------------------------------------------
 ## 2. Model name
 ##----------------------------------------------------------------------
+model=$(clean_text "$model" 0)
 model_segment=""
 [ -n "$model" ] && model_segment=" \033[38;5;8m|\033[0m \033[38;5;6m${model}\033[0m"
 
@@ -79,19 +97,8 @@ model_segment=""
 ## 2b. Conversation title (agy only), faint, cut to 32 characters
 ##----------------------------------------------------------------------
 title_segment() {
-  [ -z "$1" ] && return
   local clean
-  clean=$(jq -rn --arg t "$1" '
-    $t
-    | gsub("\u001b\\][^\u0007\u001b]*(\u0007|\u001b\\\\)?"; "")
-    | gsub("\u001b\\[[0-?]*[ -/]*[@-~]"; "")
-    | gsub("\u001b."; "")
-    | gsub("\\s+"; " ")
-    | gsub("[[:cntrl:]]"; "")
-    | gsub(" +"; " ")
-    | sub("^ "; "") | sub(" $"; "")
-    | if length > 32 then (.[:31] | sub(" $"; "")) + "…" else . end
-    | gsub("\\\\"; "\\\\")')
+  clean=$(clean_text "$1" 32)
   [ -z "$clean" ] && return
   printf ' \033[38;5;8m| %s\033[0m' "$clean"
 }
