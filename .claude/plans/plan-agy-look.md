@@ -186,3 +186,30 @@ Status line refresh (agy or Claude):
 - [x] Add `agy/themes/noctalia.json` as the tokyonight light render, link `~/.gemini/antigravity-cli/themes` to `agy/themes`, and check `cli.log` has no scheme warning
 - [x] Link `~/.gemini/antigravity-cli/statusline.sh` and set `colorScheme` and `statusLine` in `~/.gemini/antigravity-cli/settings.json`
 - [x] End-to-end check in a real agy session: noctalia scheme applied, status line shows Starship, model, title, ctx, 5h, 7d and diff counts, no email; tokyonight dark render loads too
+
+## Review
+
+**Fixed**
+
+- agy's model-generated `conversation_title` was printed verbatim: a newline split the status line in two and a raw ESC byte reached the terminal. `title_segment` now folds whitespace and drops control characters before the cut, with a test (8c7242a).
+
+**Open**
+
+- The live links point into this worktree, not the main checkout: `~/.claude/statusline-command.sh`, `~/.gemini/antigravity-cli/statusline.sh` and `~/.gemini/antigravity-cli/themes` all resolve to `.saaio/worktrees/agy-theme-statusline/...`, while every other link (`~/.claude/settings.json`, `~/.codex/themes`, `~/.config/starship`) targets `~/projects/dotfiles-v2/...`. When the worktree is removed, Claude Code's status line, agy's status line and the agy scheme all break. Recommendation: after merging, re-point the three links to `~/projects/dotfiles-v2/agents/statusline.sh` and `~/projects/dotfiles-v2/agy/themes`.
+- `noctalia/templates/agy.json` uses `{{mode}}` and `colors.hover`, which no other template in the repo uses and which cannot be rendered on the Mac. The committed render was checked against the tokyonight light palette (identical), but not noctalia's own output. Recommendation: on the Linux machine, run one theme change and check that `~/.gemini/antigravity-cli/themes/noctalia.json` has `"base": "light"`/`"dark"` (lowercase) and real hex values, and that noctalia creates the `themes` folder if missing.
+- Title cleanup leaves cosmetic residue (from the fix review, not fixed): only the ESC byte is dropped, so `\u001b[31m` shows as `[31m`; a title made only of control characters renders an empty `|  |` segment; leading whitespace leaves a double space. Recommendation: strip whole CSI sequences, trim, and skip an empty title, if it ever shows up in practice.
+- agy's native JSON supports adaptive light/dark in one file; the Mac render is fixed to light (plan assumption 5). Fine as decided; noted in case the Mac terminal switches to dark.
+
+**Where to look**
+
+1. The three symlinks above - the one real risk before the worktree is cleaned up.
+2. `agents/statusline.sh` `normalize_payload()`: the family choice (`model.id` starting with `gemini` -> `gemini-*`, else `3p-*`) and the `rate_limits` mapping.
+3. `noctalia/templates/agy.json` against noctalia's template variables (`{{mode}}`, `colors.hover`).
+
+Routine, can be skimmed: `agy/themes/noctalia.json` (verified equal to the template rendered with tokyonight light), the `theme.toml` entry, the test harness.
+
+**Checks**
+
+- `bash agents/statusline_test.sh` and `shellcheck agents/*.sh` pass at 8c7242a.
+- `/security-review` ran on `main...HEAD`: no findings at the reporting threshold.
+- The fix was reviewed by a separate agent: correct, no regressions; its minor notes are listed under Open.
